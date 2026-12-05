@@ -1,9 +1,23 @@
+from collections import deque
 import math
 
 import numpy as np
 import pytest
 
 from src.environment import Environment
+
+
+def _has_slope_valid_path(environment):
+    visited = {environment.start}
+    frontier = deque([environment.start])
+    while frontier:
+        current = frontier.popleft()
+        for nx, ny, _ in environment.get_neighbors(*current):
+            neighbor = (nx, ny)
+            if neighbor not in visited:
+                visited.add(neighbor)
+                frontier.append(neighbor)
+    return environment.goal in visited
 
 
 def test_seeded_environment_is_reproducible():
@@ -14,6 +28,32 @@ def test_seeded_environment_is_reproducible():
     np.testing.assert_array_equal(first.obstacles, second.obstacles)
     np.testing.assert_array_equal(first.friction, second.friction)
     assert first.hazards == second.hazards
+
+
+def test_seeded_maps_have_slope_valid_start_to_goal_paths():
+    cases = [(42, density) for density in (0.1, 0.2, 0.3, 0.4)]
+    cases.extend(
+        (seed, density)
+        for seed in range(43, 53)
+        for density in (0.1, 0.2, 0.3)
+    )
+    unreachable = [
+        (seed, density)
+        for seed, density in cases
+        if not _has_slope_valid_path(
+            Environment(seed=seed, obstacle_density=density)
+        )
+    ]
+
+    assert not unreachable
+
+
+def test_seeded_terrain_retains_steep_slope_barriers():
+    environment = Environment(seed=42, obstacle_density=0.1)
+    horizontal_slopes = np.abs(np.diff(environment.elevation, axis=1))
+    vertical_slopes = np.abs(np.diff(environment.elevation, axis=0))
+
+    assert max(float(horizontal_slopes.max()), float(vertical_slopes.max())) > 1.0
 
 
 def test_elevation_is_normalized_to_requested_range():

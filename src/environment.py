@@ -99,9 +99,9 @@ class Environment:
 
     def _generate_elevation(self) -> np.ndarray:
         noise = (
-            0.60 * _perlin_noise(self.width, self.height, self._rng, 18.0)
-            + 0.28 * _perlin_noise(self.width, self.height, self._rng, 9.0)
-            + 0.12 * _perlin_noise(self.width, self.height, self._rng, 4.5)
+            0.60 * _perlin_noise(self.width, self.height, self._rng, 175.0)
+            + 0.28 * _perlin_noise(self.width, self.height, self._rng, 87.5)
+            + 0.12 * _perlin_noise(self.width, self.height, self._rng, 43.75)
         )
         minimum = float(noise.min())
         maximum = float(noise.max())
